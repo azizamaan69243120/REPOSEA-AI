@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RepoSea AI – Chat &amp; Answers</title>
+
+  <!-- Google Fonts: Inter & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Markdown & Code Syntax Highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Shared Clean Styling -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <!-- Top Shared Navbar -->
+  <header class="navbar">
+    <div class="brand-group">
+      <div class="brand-title">
+        Repo<span class="brand-accent">Sea</span> <span class="brand-ai">AI</span>
+      </div>
+    </div>
+
+    <!-- Center Navigation Links -->
+    <div class="nav-center">
+      <div class="nav-tabs">
+        <a href="index.html" class="tab-btn active" data-page="chat">Chat &amp; Answers</a>
+        <a href="search.html" class="tab-btn" data-page="search">Code Search &amp; Completion</a>
+        <a href="overview.html" class="tab-btn" data-page="overview">Architecture Overview</a>
+        <a href="repositories.html" class="tab-btn" data-page="repositories">Repositories</a>
+      </div>
+    </div>
+
+    <!-- Right Controls: 4-Key API Status & Active Repository Selector -->
+    <div class="nav-right">
+      <div class="api-pool-badge" id="apiPoolBadge" title="Combined Google Gemini API Pool">
+        <div class="api-pool-pulse"></div>
+        <span id="apiPoolText">4/4 APIs Active</span>
+      </div>
+
+      <!-- Multi-Repository Switcher in Navbar -->
+      <div class="repo-selector-wrapper" id="repoSelectorWrapper">
+        <button class="repo-select-btn" id="repoSelectBtn" type="button" title="Switch active repository">
+          <span id="activeRepoName">Loading repo...</span>
+          <span id="activeRepoCount" style="color: var(--text-muted); font-size: 0.74rem;"></span>
+        </button>
+
+        <div class="repo-dropdown-menu" id="repoDropdownMenu">
+          <div class="repo-dropdown-header">Connected Repositories</div>
+          <div id="repoDropdownList"></div>
+          <div style="border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px;">
+            <a href="repositories.html" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: center; text-decoration: none;">
+              Connect New Repo
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="server-status" title="Backend connection status">
+        <div class="status-dot" id="serverDot"></div>
+        <span id="serverStatusText">Online</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Chat Container -->
+  <main>
+    <section class="tab-content active" style="display: block;">
+      <div class="chat-container">
+        <!-- Active Codebase Context Banner -->
+        <div class="chat-repo-banner" id="chatRepoBanner">
+          <div class="chat-repo-info">
+            <span class="chat-repo-label">Active Codebase:</span>
+            <strong id="chatRepoName" class="chat-repo-name">Detecting codebase...</strong>
+            <span id="chatRepoFiles" class="chat-repo-files" style="display: none;"></span>
+          </div>
+          <a href="repositories.html" class="btn btn-secondary btn-sm chat-repo-btn">
+            Switch Codebase
+          </a>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <!-- Empty State -->
+          <div class="empty-state" id="emptyState">
+            <h3>Ask anything about this codebase</h3>
+            <p>RepoSea AI explains the codebase in <strong>simple, clear, plain-English words</strong> backed by exact file references and code snippets.</p>
+
+            <div class="quick-prompts">
+              <button class="prompt-chip" onclick="askPreset('Explain this entire project and what it does in simple, plain English words.')">
+                Explain Project in Simple Words
+              </button>
+              <button class="prompt-chip" onclick="askPreset('Provide a comprehensive architecture and system overview of this repository.')">
+                Full Architecture &amp; Data Flow
+              </button>
+              <button class="prompt-chip" onclick="askPreset('What are the main entry points, startup logic, and key files in this codebase?')">
+                Main Entry Points &amp; Core Files
+              </button>
+              <button class="prompt-chip" onclick="askPreset('What technologies, libraries, and dependencies are used, and why were they chosen?')">
+                Tech Stack &amp; Dependencies
+              </button>
+              <button class="prompt-chip" onclick="askPreset('How does the login page work in this project and what files handle user authentication?')">
+                Login Page &amp; Auth Flow
+              </button>
+              <a href="search.html?mode=complete" class="prompt-chip" style="text-decoration: none; color: inherit; background: var(--success-light); border-color: var(--success-border); font-weight: 700;">
+                ⚡ Code Completion Engine (PPC)
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <div class="chat-input-bar">
+          <div class="chat-textarea-wrap">
+            <textarea id="chatInput" class="chat-textarea" placeholder="Ask a question about the repository or code..." rows="1"></textarea>
+            <button id="sendBtn" class="btn btn-primary" title="Send (Enter)">
+              Send
+            </button>
+          </div>
+          <div class="input-actions">
+            <span>Press <strong>Enter</strong> to send &bull; <strong>Shift+Enter</strong> for newline</span>
+            <button id="clearChatBtn" class="btn btn-secondary btn-sm">Clear conversation</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Modular Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>

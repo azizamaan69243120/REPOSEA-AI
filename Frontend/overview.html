@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RepoSea AI – Repository Summary (15 Sections)</title>
+
+  <!-- Google Fonts: Inter & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Markdown & Code Syntax Highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Dynamic Mermaid Diagram Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'default',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, sans-serif'
+    });
+  </script>
+
+  <!-- Clean Theme Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <!-- Top Shared Navbar -->
+  <header class="navbar">
+    <div class="brand-group">
+      <div class="brand-title">
+        Repo<span class="brand-accent">Sea</span> <span class="brand-ai">AI</span>
+      </div>
+    </div>
+
+    <!-- Center Navigation Links -->
+    <div class="nav-center">
+      <div class="nav-tabs">
+        <a href="index.html" class="tab-btn" data-page="chat">Chat &amp; Answers</a>
+        <a href="search.html" class="tab-btn" data-page="search">Code Search &amp; Completion</a>
+        <a href="overview.html" class="tab-btn active" data-page="overview">Repository Summary</a>
+        <a href="repositories.html" class="tab-btn" data-page="repositories">Repositories</a>
+      </div>
+    </div>
+
+    <!-- Right Controls: 4-Key API Status & Active Repository Selector -->
+    <div class="nav-right">
+      <div class="api-pool-badge" id="apiPoolBadge" title="Combined Google Gemini API Pool">
+        <div class="api-pool-pulse"></div>
+        <span id="apiPoolText">4/4 APIs Active</span>
+      </div>
+
+      <!-- Multi-Repository Switcher in Navbar -->
+      <div class="repo-selector-wrapper" id="repoSelectorWrapper">
+        <button class="repo-select-btn" id="repoSelectBtn" type="button" title="Switch active repository">
+          <span id="activeRepoName">Loading repo...</span>
+          <span id="activeRepoCount" style="color: var(--text-muted); font-size: 0.74rem;"></span>
+        </button>
+
+        <div class="repo-dropdown-menu" id="repoDropdownMenu">
+          <div class="repo-dropdown-header">Connected Repositories</div>
+          <div id="repoDropdownList"></div>
+          <div style="border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px;">
+            <a href="repositories.html" class="btn btn-secondary btn-sm"
+              style="width: 100%; justify-content: center; text-decoration: none;">
+              Connect New Repo
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="server-status" title="Backend connection status">
+        <div class="status-dot" id="serverDot"></div>
+        <span id="serverStatusText">Online</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main>
+    <section class="tab-content active" style="display: block;">
+
+      <!-- Top Overview Header Card -->
+      <div class="card" style="margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 class="card-title color-blue" style="font-size: 1.35rem;">Repository Technical Summary – 15 Structured
+              Sections</h2>
+            <div class="card-subtitle" style="margin-bottom: 0;">
+              Evidence-based architectural, dependency, and workflow synthesis backed by deterministic AST analysis
+              &amp; Google Gemini AI
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="copySummaryBtn" class="btn btn-secondary btn-sm"
+              title="Copy markdown summary of all 15 sections">
+              Export Markdown (15 Sections)
+            </button>
+            <button id="refreshSummaryBtn" class="btn btn-success btn-sm" title="Re-run 15-section technical analysis">
+              Refresh Analysis
+            </button>
+          </div>
+        </div>
+
+        <!-- Prominent Active Project Header Banner -->
+        <div class="project-identity-hero" id="heroProjectBanner">
+          <div
+            style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+            <div style="flex: 1; min-width: 280px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                <span class="badge badge-confirmed" style="letter-spacing: 0.5px;">PROJECT</span>
+                <h1 id="heroProjectName"
+                  style="font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin: 0;">Loading Project
+                  Name...</h1>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px;">
+                <a id="heroRepoLink" href="#" target="_blank" rel="noopener noreferrer"
+                  style="font-size: 0.84rem; color: var(--primary); font-family: 'Fira Code', monospace; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                  <span id="heroRepoUrl">-</span> ↗
+                </a>
+                <span id="heroProjectCategory" class="feature-tag" style="font-size: 0.76rem;">-</span>
+                <span id="heroAnalysisBadge" class="badge badge-inferred" style="font-size: 0.72rem;">Analysis
+                  v2.0.0</span>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <div class="stat-pill">
+                <span class="stat-num" id="heroFilesCount">-</span>
+                <span class="stat-lbl">Files</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-num" id="heroLinesCount">-</span>
+                <span class="stat-lbl">Lines of Code</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-num" id="heroPrimaryLang">-</span>
+                <span class="stat-lbl">Primary Lang</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="summaryLoading" style="display: none; padding: 48px 20px; text-align: center; color: var(--text-muted);">
+        <div class="spinner" style="margin: 0 auto 14px auto; width: 30px; height: 30px;"></div>
+        <div style="font-weight: 700; color: var(--text-main); font-size: 1rem;" id="loadingTitle">
+          Generating 15-Section Repository Summary...
+        </div>
+        <div style="font-size: 0.84rem; margin-top: 6px; color: var(--text-muted);" id="loadingSubtitle">
+          Executing deterministic AST parsing, manifest inspection, route discovery, and Gemini architectural synthesis
+        </div>
+        <div
+          style="max-width: 400px; margin: 16px auto 0 auto; background: var(--bg-subtle); height: 6px; border-radius: 99px; overflow: hidden;">
+          <div id="loadingProgressBar"
+            style="width: 45%; height: 100%; background: var(--primary); transition: width 0.3s;"></div>
+        </div>
+      </div>
+
+      <!-- Synthesis Content -->
+      <div id="summaryContent" style="display: none;">
+
+        <!-- Sticky Section Quick Navigator -->
+        <nav class="summary-quicknav" id="quickNav">
+          <a href="#sec-overview" class="quicknav-pill active"><span class="quicknav-num">01</span> Overview</a>
+          <a href="#sec-techstack" class="quicknav-pill"><span class="quicknav-num">02</span> Tech Stack</a>
+          <a href="#sec-architecture" class="quicknav-pill"><span class="quicknav-num">03</span> Architecture</a>
+          <a href="#sec-structure" class="quicknav-pill"><span class="quicknav-num">04</span> Structure</a>
+          <a href="#sec-features" class="quicknav-pill"><span class="quicknav-num">05</span> Features</a>
+          <a href="#sec-dependencies" class="quicknav-pill"><span class="quicknav-num">06</span> Dependencies</a>
+          <a href="#sec-entrypoints" class="quicknav-pill"><span class="quicknav-num">07</span> Entry Points</a>
+          <a href="#sec-modules" class="quicknav-pill"><span class="quicknav-num">08</span> Core Modules</a>
+          <a href="#sec-endpoints" class="quicknav-pill"><span class="quicknav-num">09</span> Endpoints</a>
+          <a href="#sec-database" class="quicknav-pill"><span class="quicknav-num">10</span> Database</a>
+          <a href="#sec-workflow" class="quicknav-pill"><span class="quicknav-num">11</span> Workflow</a>
+          <a href="#sec-security" class="quicknav-pill"><span class="quicknav-num">12</span> Security</a>
+          <a href="#sec-integrations" class="quicknav-pill"><span class="quicknav-num">13</span> Integrations</a>
+          <a href="#sec-setup" class="quicknav-pill"><span class="quicknav-num">14</span> Setup</a>
+          <a href="#sec-observations" class="quicknav-pill"><span class="quicknav-num">15</span> Observations</a>
+        </nav>
+
+        <!-- ========================================================== -->
+        <!-- 01. PROJECT OVERVIEW                                       -->
+        <!-- ========================================================== -->
+        <section id="sec-overview" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">01</span>
+              <div>
+                <h3 class="section-title">Project Overview</h3>
+                <div class="section-subtitle">Core identity, mission, problem space, and dual plain/technical
+                  explanations</div>
+              </div>
+            </div>
+            <div id="overviewBadges" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+          </div>
+
+          <!-- Section 01: Project Identity, Description & Overall Functionality Card -->
+          <div class="card" style="margin-bottom: 16px; border-left: 4px solid var(--primary);">
+            <div
+              style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 10px;">
+              <div>
+                <div
+                  style="font-size: 0.74rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.6px;">
+                  Project Name</div>
+                <h2 id="ovProjectName"
+                  style="font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin-top: 2px;">Loading
+                  Project Name...</h2>
+              </div>
+              <div id="ovDetailBadges" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;"></div>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <div
+                style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">
+                Project Description</div>
+              <p id="ovProjectDescription"
+                style="font-size: 0.94rem; color: var(--text-body); line-height: 1.68; margin-top: 4px;">-</p>
+            </div>
+
+            <div class="overall-functionality-box">
+              <div
+                style="font-size: 0.74rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px;">
+                Overall Functionality</div>
+              <div id="ovOverallFunctionality" style="color: var(--text-main); font-size: 0.9rem;">-</div>
+            </div>
+          </div>
+
+          <!-- Dual Plain-English & Technical Explanation Hero -->
+          <div class="card" style="margin-bottom: 16px;">
+            <div
+              style="display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">
+              <button class="filter-btn active" id="btnExplainSimple">Plain-English Explanation</button>
+              <button class="filter-btn" id="btnExplainTech">Technical Architecture Explanation</button>
+            </div>
+            <div id="explainSimpleBox" class="simple-explain-text" style="font-size: 0.94rem; line-height: 1.68;">-
+            </div>
+            <div id="explainTechBox"
+              style="display: none; font-size: 0.9rem; line-height: 1.68; color: var(--text-body); white-space: pre-wrap;">
+              -</div>
+          </div>
+
+          <!-- Mission, Problem Statement, & Scope Grid -->
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px;">
+            <div class="card">
+              <div class="inspector-label" style="color: var(--primary);">Main Purpose &amp; Mission</div>
+              <div id="ovMainPurpose" style="font-size: 0.9rem; font-weight: 500; margin-top: 4px;">-</div>
+
+              <div class="inspector-label" style="color: var(--rose); margin-top: 14px;">Problem Statement</div>
+              <div id="ovProblemStatement" style="font-size: 0.88rem; color: var(--text-body); margin-top: 4px;">-</div>
+            </div>
+
+            <div class="card">
+              <div class="inspector-label" style="color: var(--success);">Problems The Project Solves</div>
+              <ul id="ovProblemsSolved"
+                style="margin: 8px 0 0 18px; font-size: 0.88rem; color: var(--text-body); line-height: 1.6;"></ul>
+            </div>
+          </div>
+
+          <!-- Target Users & Real-World Use Cases -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+            <div class="card">
+              <div class="inspector-label" style="color: var(--purple);">Target Users &amp; Benefits</div>
+              <div id="ovTargetUsers" style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="inspector-label" style="color: var(--amber);">Main Objectives &amp; Real-World Applications
+              </div>
+              <div style="margin-top: 8px;">
+                <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                  Objectives:</div>
+                <ul id="ovObjectives" style="margin: 4px 0 12px 18px; font-size: 0.86rem;"></ul>
+
+                <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                  Real-World Applications:</div>
+                <ul id="ovApplications" style="margin: 4px 0 0 18px; font-size: 0.86rem;"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 02. TECHNOLOGY STACK                                       -->
+        <!-- ========================================================== -->
+        <section id="sec-techstack" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">02</span>
+              <div>
+                <h3 class="section-title">Technology Stack</h3>
+                <div class="section-subtitle">Verified detection across languages, frameworks, databases, and AI models
+                  with evidence</div>
+              </div>
+            </div>
+            <div id="techStackMetrics" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+          </div>
+
+          <div class="card">
+            <div class="filter-bar">
+              <input type="text" id="techFilterInput" class="filter-input"
+                placeholder="Search technologies or categories..." />
+              <button class="filter-btn active" data-tech-cat="all">All</button>
+              <button class="filter-btn" data-tech-cat="language">Languages</button>
+              <button class="filter-btn" data-tech-cat="framework">Frameworks</button>
+              <button class="filter-btn" data-tech-cat="database">Databases</button>
+              <button class="filter-btn" data-tech-cat="ai">AI &amp; ML</button>
+              <button class="filter-btn" data-tech-cat="tool">Tools &amp; Build</button>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="summary-table" id="techTable">
+                <thead>
+                  <tr>
+                    <th>Technology</th>
+                    <th>Category</th>
+                    <th>Version</th>
+                    <th>Purpose</th>
+                    <th>Usage Location</th>
+                    <th>Evidence</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="techTableBody">
+                  <tr>
+                    <td colspan="7" style="text-align: center; color: var(--text-muted);">Loading technologies...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 03. ARCHITECTURE OVERVIEW                                  -->
+        <!-- ========================================================== -->
+        <section id="sec-architecture" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">03</span>
+              <div>
+                <h3 class="section-title">Architecture Overview</h3>
+                <div class="section-subtitle">Layered topology, component communication, and dynamic architecture
+                  diagram</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Mermaid Diagram Box -->
+          <div class="card" style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span class="inspector-label" style="color: var(--primary);">Dynamic Architecture Diagram</span>
+              <button class="btn btn-secondary btn-sm" id="btnCopyArchMermaid">Copy Mermaid Syntax</button>
+            </div>
+            <div id="archMermaidContainer" class="mermaid-box">
+              <div class="spinner"></div>
+            </div>
+          </div>
+
+          <!-- Layer Specifications Grid -->
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px;">
+            <div class="card">
+              <div class="inspector-label" style="color: var(--primary);">Frontend Architecture</div>
+              <div id="archFrontend" style="font-size: 0.88rem; margin-top: 4px;">-</div>
+
+              <div class="inspector-label" style="color: var(--purple); margin-top: 14px;">Backend Architecture</div>
+              <div id="archBackend" style="font-size: 0.88rem; margin-top: 4px;">-</div>
+            </div>
+
+            <div class="card">
+              <div class="inspector-label" style="color: var(--teal);">Database &amp; Storage Architecture</div>
+              <div id="archDatabase" style="font-size: 0.88rem; margin-top: 4px;">-</div>
+
+              <div class="inspector-label" style="color: var(--amber); margin-top: 14px;">API &amp; Inter-Service
+                Communication</div>
+              <div id="archApi" style="font-size: 0.88rem; margin-top: 4px;">-</div>
+            </div>
+
+            <div class="card">
+              <div class="inspector-label" style="color: var(--rose);">Authentication &amp; Security Architecture</div>
+              <div id="archAuth" style="font-size: 0.88rem; margin-top: 4px;">-</div>
+
+              <div class="inspector-label" style="color: var(--success); margin-top: 14px;">AI &amp; LLM Integration
+                Architecture</div>
+              <div id="archAi" style="font-size: 0.88rem; margin-top: 4px;">-</div>
+            </div>
+          </div>
+
+          <!-- Main Components Table -->
+          <div class="card">
+            <div class="inspector-label" style="color: var(--text-main); margin-bottom: 8px;">Main Application
+              Components &amp; Responsibilities</div>
+            <div class="table-wrapper">
+              <table class="summary-table">
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th>Role in Simple Words</th>
+                    <th>Technical Responsibility</th>
+                  </tr>
+                </thead>
+                <tbody id="archComponentsBody">
+                  <tr>
+                    <td colspan="3" style="text-align:center;">Loading components...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-light);">
+              <div class="inspector-label" style="color: var(--primary);">Data Flow Between Layers</div>
+              <div id="archDataFlow" style="font-size: 0.88rem; color: var(--text-body); margin-top: 4px;">-</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 04. PROJECT STRUCTURE & INTERACTIVE EXPLORER               -->
+        <!-- ========================================================== -->
+        <section id="sec-structure" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">04</span>
+              <div>
+                <h3 class="section-title">Project Structure</h3>
+                <div class="section-subtitle">Complete folder hierarchy with an interactive file-level inspector</div>
+              </div>
+            </div>
+            <div id="structureMetrics" style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted);"></div>
+          </div>
+
+          <!-- Interactive Folder Explorer Component -->
+          <div class="folder-explorer-layout">
+            <div class="folder-tree-sidebar">
+              <div class="folder-tree-header">
+                <span>Repository Files</span>
+                <span id="folderTreeCount" style="font-size: 0.74rem; color: var(--primary); font-weight: 700;">-</span>
+              </div>
+              <div class="folder-tree-search">
+                <input type="text" id="treeSearchInput" placeholder="Filter files (e.g. server, api)..." />
+              </div>
+              <div class="folder-tree-options">
+                <input type="checkbox" id="hideGeneratedCheckbox" checked />
+                <label for="hideGeneratedCheckbox">Hide build &amp; generated directories</label>
+              </div>
+              <div class="folder-tree-content" id="folderTreeContent">
+                <!-- Dynamically populated tree nodes -->
+              </div>
+            </div>
+
+            <!-- Detail Inspector Panel -->
+            <div class="file-inspector-panel" id="fileInspectorPanel">
+              <div style="padding: 40px 20px; text-align: center; color: var(--text-muted);">
+                Select any folder or file on the left to inspect its location, purpose, responsibilities, and code
+                relationships.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 05. KEY FEATURES                                           -->
+        <!-- ========================================================== -->
+        <section id="sec-features" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">05</span>
+              <div>
+                <h3 class="section-title">Key Features</h3>
+                <div class="section-subtitle">Verified capabilities classified by implementation status (Fully,
+                  Partially, Planned, Unverified)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-bar" style="margin-bottom: 16px;">
+            <button class="filter-btn active" data-feature-status="all">All Features</button>
+            <button class="filter-btn" data-feature-status="Fully Implemented">Fully Implemented</button>
+            <button class="filter-btn" data-feature-status="Partially Implemented">Partially Implemented</button>
+            <button class="filter-btn" data-feature-status="Planned or Documented">Planned / Documented</button>
+          </div>
+
+          <div class="feature-grid" id="featuresGrid">
+            <!-- Dynamic Feature Cards -->
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 06. DEPENDENCIES AND PACKAGES                              -->
+        <!-- ========================================================== -->
+        <section id="sec-dependencies" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">06</span>
+              <div>
+                <h3 class="section-title">Dependencies and Packages</h3>
+                <div class="section-subtitle">Manifest parsing, active code usage verification, and unused dependency
+                  audits</div>
+              </div>
+            </div>
+            <div id="manifestPills" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+          </div>
+
+          <!-- Alert callouts if unused or missing dependencies detected -->
+          <div id="dependencyAlerts"></div>
+
+          <div class="card">
+            <div class="table-wrapper">
+              <table class="summary-table">
+                <thead>
+                  <tr>
+                    <th>Package Name</th>
+                    <th>Installed Version</th>
+                    <th>Purpose</th>
+                    <th>Category</th>
+                    <th>Where It Is Used</th>
+                    <th>Type</th>
+                  </tr>
+                </thead>
+                <tbody id="dependenciesTableBody">
+                  <tr>
+                    <td colspan="6" style="text-align: center;">Loading dependencies...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 07. ENTRY POINTS                                           -->
+        <!-- ========================================================== -->
+        <section id="sec-entrypoints" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">07</span>
+              <div>
+                <h3 class="section-title">Entry Points</h3>
+                <div class="section-subtitle">Main application startup files, initialization stages, and execution paths
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="entryPointsGrid"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px;">
+            <!-- Dynamic Entry Points Cards -->
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 08. CORE MODULES                                           -->
+        <!-- ========================================================== -->
+        <section id="sec-modules" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">08</span>
+              <div>
+                <h3 class="section-title">Core Modules</h3>
+                <div class="section-subtitle">Architectural building blocks with function signatures, inputs, outputs,
+                  and roles</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="coreModulesList" style="display: flex; flex-direction: column; gap: 14px;">
+            <!-- Dynamic Core Modules Cards -->
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 09. API ENDPOINTS                                          -->
+        <!-- ========================================================== -->
+        <section id="sec-endpoints" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">09</span>
+              <div>
+                <h3 class="section-title">API Endpoints</h3>
+                <div class="section-subtitle">Backend route definitions grouped by functional domain with expected
+                  payload structures</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="filter-bar" id="endpointFeatureFilter">
+              <button class="filter-btn active" data-endpoint-group="all">All Groups</button>
+              <button class="filter-btn" data-endpoint-group="Authentication">Authentication</button>
+              <button class="filter-btn" data-endpoint-group="Repositories">Repositories</button>
+              <button class="filter-btn" data-endpoint-group="Search">Search</button>
+              <button class="filter-btn" data-endpoint-group="AI">AI &amp; Models</button>
+              <button class="filter-btn" data-endpoint-group="Database">Database</button>
+              <button class="filter-btn" data-endpoint-group="Other modules">Other</button>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="summary-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>Endpoint</th>
+                    <th>Purpose</th>
+                    <th>Controller</th>
+                    <th>Auth</th>
+                    <th>Request</th>
+                    <th>Response</th>
+                    <th>Source File</th>
+                  </tr>
+                </thead>
+                <tbody id="apiEndpointsTableBody">
+                  <tr>
+                    <td colspan="8" style="text-align: center;">Loading API endpoints...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 10. DATABASE OVERVIEW                                      -->
+        <!-- ========================================================== -->
+        <section id="sec-database" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">10</span>
+              <div>
+                <h3 class="section-title">Database Overview</h3>
+                <div class="section-subtitle">Data persistence layer, schema specifications, and dynamic
+                  Entity-Relationship diagram</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Mermaid ER Diagram -->
+          <div class="card" style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span class="inspector-label" style="color: var(--teal);">Entity-Relationship (ER) Diagram</span>
+              <button class="btn btn-secondary btn-sm" id="btnCopyDbMermaid">Copy Mermaid ER</button>
+            </div>
+            <div id="dbMermaidContainer" class="mermaid-box">
+              <div class="spinner"></div>
+            </div>
+          </div>
+
+          <!-- Database Schema Models & Interaction -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+            <div class="card">
+              <div class="inspector-label" style="color: var(--teal);">Database Technology &amp; Pattern</div>
+              <div id="dbTechDescription" style="font-size: 0.9rem; margin-top: 4px; line-height: 1.6;">-</div>
+
+              <div class="inspector-label" style="color: var(--primary); margin-top: 14px;">Application Interaction
+              </div>
+              <div id="dbInteraction"
+                style="font-size: 0.88rem; color: var(--text-body); margin-top: 4px; line-height: 1.6;">-</div>
+            </div>
+
+            <div class="card">
+              <div class="inspector-label" style="color: var(--text-main); margin-bottom: 8px;">Detected Schemas &amp;
+                Collections</div>
+              <div id="dbModelsList" style="display: flex; flex-direction: column; gap: 10px;">-</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 11. APPLICATION WORKFLOW                                   -->
+        <!-- ========================================================== -->
+        <section id="sec-workflow" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">11</span>
+              <div>
+                <h3 class="section-title">Application Workflow</h3>
+                <div class="section-subtitle">Complete end-to-end execution lifecycle from startup to client rendering
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Mermaid Workflow Diagram -->
+          <div class="card" style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span class="inspector-label" style="color: var(--purple);">Sequence &amp; Workflow Diagram</span>
+              <button class="btn btn-secondary btn-sm" id="btnCopyWfMermaid">Copy Mermaid Workflow</button>
+            </div>
+            <div id="wfMermaidContainer" class="mermaid-box">
+              <div class="spinner"></div>
+            </div>
+          </div>
+
+          <!-- Step-by-Step Numbered Stepper -->
+          <div class="card">
+            <div class="inspector-label" style="color: var(--text-main); margin-bottom: 12px;">Sequential Execution
+              Steps</div>
+            <div id="workflowStepsList"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 12. AUTHENTICATION AND SECURITY                            -->
+        <!-- ========================================================== -->
+        <section id="sec-security" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">12</span>
+              <div>
+                <h3 class="section-title">Authentication and Security</h3>
+                <div class="section-subtitle">Security controls audit across secrets, tokens, CORS, input sanitization,
+                  and rate limits</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrapper">
+              <table class="summary-table">
+                <thead>
+                  <tr>
+                    <th>Security Mechanism</th>
+                    <th>Status</th>
+                    <th>Related Files</th>
+                    <th>How It Works</th>
+                    <th>Security Considerations</th>
+                  </tr>
+                </thead>
+                <tbody id="securityTableBody">
+                  <tr>
+                    <td colspan="5" style="text-align: center;">Loading security posture...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 13. EXTERNAL INTEGRATIONS                                  -->
+        <!-- ========================================================== -->
+        <section id="sec-integrations" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">13</span>
+              <div>
+                <h3 class="section-title">External Integrations</h3>
+                <div class="section-subtitle">Third-party cloud services, APIs, and SDKs connected to the codebase</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="integrationsGrid"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+            <!-- Dynamic Integration Cards -->
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 14. SETUP AND INSTALLATION                                 -->
+        <!-- ========================================================== -->
+        <section id="sec-setup" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">14</span>
+              <div>
+                <h3 class="section-title">Setup and Installation</h3>
+                <div class="section-subtitle">Concrete local development, build, and production commands based on actual
+                  scripts</div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px;">
+            <div class="card">
+              <div class="inspector-label" style="color: var(--primary);">Prerequisites &amp; Runtimes</div>
+              <ul id="setupPrereqs" style="margin: 8px 0 0 18px; font-size: 0.88rem; line-height: 1.6;"></ul>
+
+              <div class="inspector-label" style="color: var(--amber); margin-top: 16px;">Environment Variables (.env)
+              </div>
+              <div id="setupEnvVars" style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="inspector-label" style="color: var(--success); margin-bottom: 8px;">Execution Commands</div>
+
+              <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">1.
+                Installation:</div>
+              <div class="cmd-box">
+                <code id="cmdInstall">npm install</code>
+                <button class="cmd-copy-btn" onclick="copyText('cmdInstall')">Copy</button>
+              </div>
+
+              <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin: 10px 0 4px 0;">2.
+                Development:</div>
+              <div class="cmd-box">
+                <code id="cmdDev">npm start</code>
+                <button class="cmd-copy-btn" onclick="copyText('cmdDev')">Copy</button>
+              </div>
+
+              <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin: 10px 0 4px 0;">3.
+                Build:</div>
+              <div class="cmd-box">
+                <code id="cmdBuild">npm run build</code>
+                <button class="cmd-copy-btn" onclick="copyText('cmdBuild')">Copy</button>
+              </div>
+
+              <div style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin: 10px 0 4px 0;">4.
+                Testing:</div>
+              <div class="cmd-box">
+                <code id="cmdTest">npm test</code>
+                <button class="cmd-copy-btn" onclick="copyText('cmdTest')">Copy</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- 15. IMPORTANT OBSERVATIONS AND POTENTIAL ISSUES            -->
+        <!-- ========================================================== -->
+        <section id="sec-observations" class="summary-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-number">15</span>
+              <div>
+                <h3 class="section-title">Important Observations and Potential Issues</h3>
+                <div class="section-subtitle">Evidence-grounded technical findings, severity ratings, and actionable
+                  fixes</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-bar" style="margin-bottom: 16px;">
+            <button class="filter-btn active" data-issue-sev="all">All Severities</button>
+            <button class="filter-btn" data-issue-sev="Critical">Critical</button>
+            <button class="filter-btn" data-issue-sev="High">High</button>
+            <button class="filter-btn" data-issue-sev="Medium">Medium</button>
+            <button class="filter-btn" data-issue-sev="Low">Low</button>
+          </div>
+
+          <div id="observationsList">
+            <!-- Dynamic Observations Cards -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Empty State -->
+      <div id="summaryEmpty" class="card" style="text-align: center; padding: 48px 20px;">
+        <h3 style="color: var(--text-main);">No Repository Summary Loaded Yet</h3>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin: 8px 0 20px 0;">
+          Analyze the active repository to generate all 15 technical sections with concrete file evidence and diagrams.
+        </p>
+        <button id="loadSummaryBtn" class="btn btn-success">
+          Generate 15-Section Summary
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Modular Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/overview.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+Backend/node_modules/
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+Backend/.env
+Backend/.env.*
+!Backend/.env.example
+
+# Vector databases & cached indexing data
+embeddings*.json
+Backend/embeddings*.json
+Backend/repos_data/
+Backend/activeRepo.json
+Backend/repoSummary*.json
+Backend/repositories.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS Files
+.DS_Store
+Thumbs.db

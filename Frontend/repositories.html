@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RepoSea AI – Connect &amp; Index Repositories</title>
+
+  <!-- Google Fonts: Inter & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Markdown & Code Syntax Highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Shared Clean Styling -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <!-- Top Shared Navbar -->
+  <header class="navbar">
+    <div class="brand-group">
+      <div class="brand-title">
+        Repo<span class="brand-accent">Sea</span> <span class="brand-ai">AI</span>
+      </div>
+    </div>
+
+    <!-- Center Navigation Links -->
+    <div class="nav-center">
+      <div class="nav-tabs">
+        <a href="index.html" class="tab-btn" data-page="chat">Chat &amp; Answers</a>
+        <a href="search.html" class="tab-btn" data-page="search">Code Search &amp; Completion</a>
+        <a href="overview.html" class="tab-btn" data-page="overview">Architecture Overview</a>
+        <a href="repositories.html" class="tab-btn active" data-page="repositories">Repositories</a>
+      </div>
+    </div>
+
+    <!-- Right Controls: 4-Key API Status & Active Repository Selector -->
+    <div class="nav-right">
+      <div class="api-pool-badge" id="apiPoolBadge" title="Combined Google Gemini API Pool">
+        <div class="api-pool-pulse"></div>
+        <span id="apiPoolText">4/4 APIs Active</span>
+      </div>
+
+      <!-- Multi-Repository Switcher in Navbar -->
+      <div class="repo-selector-wrapper" id="repoSelectorWrapper">
+        <button class="repo-select-btn" id="repoSelectBtn" type="button" title="Switch active repository">
+          <span id="activeRepoName">Loading repo...</span>
+          <span id="activeRepoCount" style="color: var(--text-muted); font-size: 0.74rem;"></span>
+        </button>
+
+        <div class="repo-dropdown-menu" id="repoDropdownMenu">
+          <div class="repo-dropdown-header">Connected Repositories</div>
+          <div id="repoDropdownList"></div>
+          <div style="border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px;">
+            <a href="repositories.html" class="btn btn-secondary btn-sm"
+              style="width: 100%; justify-content: center; text-decoration: none;">
+              Connect New Repo
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="server-status" title="Backend connection status">
+        <div class="status-dot" id="serverDot"></div>
+        <span id="serverStatusText">Online</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Connect & Index Main Container -->
+  <main>
+    <section class="tab-content active" style="display: block;">
+      <!-- Connect Form Card -->
+      <div class="card">
+        <h2 class="card-title color-amber">Connect &amp; Index Repository</h2>
+        <p class="card-subtitle">Enter a GitHub repository URL or search to index source code into the vector database.
+        </p>
+
+        <div class="input-row">
+          <input type="text" id="repoSearchInput"
+            placeholder="e.g. https://github.com/morluto/rea or 'python', 'C++', 'javascript'"
+            value="https://github.com/morluto/rea" />
+          <button id="directIndexBtn" class="btn btn-primary" title="Directly clone and index this URL">
+            Index Repo
+          </button>
+          <button id="githubSearchBtn" class="btn btn-secondary" title="Search GitHub for matches">
+            Search
+          </button>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; align-items: center; gap: 8px;">
+          <input type="password" id="githubTokenInput"
+            placeholder="GitHub Personal Access Token (Optional: unlocks private repos &amp; 5,000 req/hr)"
+            style="font-size: 0.84rem; padding: 8px 12px; height: 38px; max-width: 540px;" />
+        </div>
+
+        <div style="margin-top: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">Quick Index:</span>
+          <button type="button" class="btn btn-secondary btn-sm"
+            onclick="setAndIndex('https://github.com/morluto/rea')">morluto/rea (Active)</button>
+          <button type="button" class="btn btn-secondary btn-sm"
+            onclick="setAndIndex('https://github.com/ARSHADAZEEM-21/RepoSea')">RepoSea AI (Local)</button>
+          <button type="button" class="btn btn-secondary btn-sm"
+            onclick="setAndIndex('https://github.com/pallets/flask')">pallets/flask</button>
+          <button type="button" class="btn btn-secondary btn-sm"
+            onclick="setAndIndex('https://github.com/expressjs/express')">expressjs/express</button>
+        </div>
+      </div>
+
+      <!-- Indexing Progress Banner -->
+      <div class="progress-box" id="indexingProgressBox">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="font-weight: 700; font-size: 0.94rem; color: var(--text-main);" id="progressTitle">Indexing
+            Repository...</div>
+          <div class="spinner" id="progressSpinner"></div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-steps">
+          <span id="pStep1" class="progress-step">1. Clone</span>
+          <span id="pStep2" class="progress-step">2. Filter</span>
+          <span id="pStep3" class="progress-step">3. Parse</span>
+          <span id="pStep4" class="progress-step">4. Embed</span>
+          <span id="pStep5" class="progress-step">5. Ready</span>
+        </div>
+        <div id="progressLog"
+          style="margin-top: 10px; font-size: 0.8rem; font-family: 'Fira Code', monospace; color: var(--text-muted);">
+          Starting indexing pipeline...
+        </div>
+      </div>
+
+      <!-- Search Results Grid (shown immediately below search box) -->
+      <div id="searchResultsSection" class="card" style="display: none; margin-top: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px;">
+          <div>
+            <h3 class="card-title color-blue" style="margin-bottom: 2px;">GitHub Repository Search Results</h3>
+            <p class="card-subtitle" id="searchResultsSubtitle" style="margin-bottom: 0;">Matching repositories from
+              GitHub</p>
+          </div>
+          <button type="button" id="clearSearchBtn" class="btn btn-secondary btn-sm">Clear</button>
+        </div>
+        <div class="repo-list" id="repoList"></div>
+      </div>
+
+      <!-- Connected Repositories Section -->
+      <div class="card" style="margin-top: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <div>
+            <h3 class="card-title color-green" style="margin-bottom: 2px;">Connected Repositories</h3>
+            <p class="card-subtitle" style="margin-bottom: 0;">Switch instantly between multiple indexed repositories
+              without re-indexing or re-cloning.</p>
+          </div>
+          <span class="brand-badge" id="connectedReposCountBadge">Loading...</span>
+        </div>
+
+        <div class="connected-repos-grid" id="connectedReposGrid">
+          <!-- Populated by repositories.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Modular Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/repositories.js"></script>
+</body>
+
+</html>
